@@ -487,7 +487,7 @@ nav#nav button.on span{filter:drop-shadow(0 0 7px #ff3158)!important}
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw2.js').catch(function () {});
+    if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister()}catch(e){}})}).catch(function(){});if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){try{caches.delete(k)}catch(e){}})}).catch(function(){})}}
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
