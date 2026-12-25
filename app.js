@@ -123,6 +123,7 @@ const SYST=(a,e)=>LG=='en'?e:a;
 const SYS_ICO={
  tgt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>',
  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+ dum:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M7 7.5v9M17 7.5v9M20 9v6M7 12h10"/></svg>',
  ch:'<svg class="ic ch" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
  ck:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>'
 };
@@ -160,12 +161,27 @@ function systemsHtml(){
  <div class="sys-grid">${SP.map((s,i)=>sysCard(s,i,r)).join('')}</div>
  <section class="card sys-foot"><h2>${SYST('محتار تختار إيه؟','Not sure?')}</h2><p class="note">${SYST('افتح أي نظام وشوف تقسيمه وتمارينه قبل ما تقرر. تقدر تغيّر النظام في أي وقت.','Open any system, see its split and exercises, then decide.')}</p></section>`;
 }
-function sysOpen(i){sysSel=i;sysGroup=null;sysF=null;sysPartName='';render();scrollTo(0,0)}
-function sysBack(){sysSel=null;render();scrollTo(0,0)}
-function sysMus(g){sysGroup=null;sysF=null;sysPartName='';fg=g;q='';go('ex')}
+function sysOpen(i){sysSel=i;sysMusSel=null;sysGroup=null;sysF=null;sysPartName='';render();scrollTo(0,0)}
+function sysBack(){sysSel=null;sysMusSel=null;render();scrollTo(0,0)}
+let sysMusSel=null;
+function sysMus(g){sysMusSel=g;render();scrollTo(0,0)}
+function sysMusBack(){sysMusSel=null;render();scrollTo(0,0)}
+function sysEx(n){const x=EX.find(z=>z.n==n);if(x)info(x.n,x.e);else{const sh=$('#sh');sh.className='sheet show';sh.innerHTML=`<h2>${esc(n)}</h2><p class=note>${SYST('شرح التمرين مش متاح حاليًا.','Details not available.')}</p><button class="btn s" onclick="$('#sh').className='sheet'">${SYST('إغلاق','Close')}</button>`}}
 function sysPartsOpen(g){sysGroup=g;sysF=null;sysPartName='';tab='ex';nav();render();scrollTo(0,0)}
 function sysPartsView(){return sysGroup&&SYS_PARTS[sysGroup]&&!sysF}
+function sysMuscleHtml(){
+ const g=sysMusSel,s=SP[sysSel],list=EX.filter(e=>e.g==g);
+ const days=s.days.map((d,j)=>({j,d})).filter(o=>o.d[1].split(',').indexOf(g)>=0).map(o=>o.j+1);
+ return `<button class="btn s" style="width:auto;padding:8px 12px;font-size:11px" onclick="sysMusBack()">← ${tr(SPN,s.n)}</button>
+ <div class="sys-head" style="margin-top:10px"><span class="hico">${SYS_ICO.dum}</span><h2>${gn(g)}</h2><span class="hico">${SYS_ICO.dum}</span></div>
+ <section class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:13px">${list.length} ${SYST('تمارين','exercises')}</b><span class="tag" style="margin:0">${SYST('اليوم','Day')} ${days.join(' · ')}</span></div>
+  <p class="note" style="margin:7px 0 0">${SYST('اضغط على التمرين تشوف شرحه وصورته وخطوات الأداء.','Tap an exercise for its guide and images.')}</p>
+  ${list.map(e=>`<button class="sys-ex" onclick="sysEx('${esc(e.n).replace(/'/g,'&#39;')}')"><span class="nm">${nm(e)}</span><span class="st">${eq(e.e)}</span>${SYS_ICO.ch}</button>`).join('')}
+ </section>`;
+}
 function sysDetailHtml(){
+ if(sysMusSel)return sysMuscleHtml();
  const i=sysSel,s=SP[i],rec=i==sysRec(P);
  return `<button class="btn s" style="width:auto;padding:8px 12px;font-size:11px" onclick="sysBack()">← ${SYST('الأنظمة','Splits')}</button>
  <div class="sys-head" style="margin-top:10px"><span class="hico">${SYS_ICO.cal}</span><h2>${LG=='en'?tr(SPN,s.n):SYS_AR[i]}</h2><span class="hico">${SYS_ICO.cal}</span></div>
@@ -174,7 +190,7 @@ function sysDetailHtml(){
   <p class="note" style="margin:6px 0 0">${sysWhy(P,i)}</p>
  </section>
  <div class="card"><h2>${SYST('تقسيم الأسبوع','Weekly split')}</h2>
-  ${s.days.map((d,j)=>{const ms=d[1].split(',');return `<section class="sys-day"><h3><span class="dnum">${j+1}</span>${tr(DN,d[0])}<small>${ms.length} ${SYST('عضلات','muscles')}</small></h3>${ms.map(g=>`<button class="sys-mus" onclick="${SYS_PARTS[g]?`sysPartsOpen('${g}')`:`sysMus('${g}')`}"><span class="nm">${gn(g)}</span><small>${sysExCount(g)} ${SYST('تمارين','ex')}</small>${SYS_ICO.ch}</button>`).join('')}</section>`}).join('')}
+  ${s.days.map((d,j)=>{const ms=d[1].split(',');return `<section class="sys-day"><h3><span class="dnum">${j+1}</span>${tr(DN,d[0])}<small>${ms.length} ${SYST('عضلات','muscles')}</small></h3>${ms.map(g=>`<button class="sys-mus" onclick="sysMus('${g}')"><span class="nm">${gn(g)}</span><small>${sysExCount(g)} ${SYST('تمارين','ex')}</small>${SYS_ICO.ch}</button>`).join('')}</section>`}).join('')}
  </div>`;
 }
 function hmSystems(){
@@ -1924,8 +1940,7 @@ if(tab=='recipes'){v.innerHTML=nfLibHtml()}
 if(tab=='foods'){v.innerHTML=foodDbHtml()} if(tab=='progress'){v.innerHTML=progressHtml()} if(tab=='inbody'){v.innerHTML=inBodyHtml()}
 if(tab=='food'&&canWeek())v.innerHTML+=`<div class=card><div id=fo class=ai></div><button class=btn onclick="weekPlan()">${t('aiweek')}</button></div>`;
 if(tab=='split'){v.innerHTML=sysSel!=null?sysDetailHtml():systemsHtml()}
-if(tab=='ex'&&sysPartsView()){v.innerHTML=sysPartsHtml(sysGroup)}
-else if(tab=='ex'){const tg=`<div class=chips><button class="chip ${xm=='gym'?'on':''}" onclick="xm='gym';render()">🏋️ ${R('الجيم','Gym')}</button><button class="chip ${xm=='home'?'on':''}" onclick="xm='home';render()">🏠 ${R('البيت','Home')}</button></div>`;
+if(tab=='ex'){const tg=`<div class=chips><button class="chip ${xm=='gym'?'on':''}" onclick="xm='gym';render()">🏋️ ${R('الجيم','Gym')}</button><button class="chip ${xm=='home'?'on':''}" onclick="xm='home';render()">🏠 ${R('البيت','Home')}</button></div>`;
 if(fg=='الكل'&&!q){v.innerHTML=tg+`<input placeholder="${t('search')}" oninput="q=this.value;render();setTimeout(()=>{const i=$('main input');i&&i.focus()},0)"><p class=note>${R('اختار العضلة اللي عايز تتمرن عليها','Pick a muscle group')}</p>`+mgrid()}
 else{v.innerHTML=tg+`<input placeholder="${t('search')}" value="${esc(q)}" oninput="q=this.value;lst()">${sysF?`<button class="btn s" style="margin:8px 0" onclick="sysF=null;render()">← ${gn(fg)} • <b>${sysPartName}</b></button>`:(fg!='الكل'?`<button class="btn s" style="margin:8px 0" onclick="fg='الكل';q='';render()">← ${R('كل العضلات','All muscles')} • <b>${gn(fg)}</b></button>`:'')}<div class=card id=lst></div>`;lst()}}
 if(tab=='home'){v.innerHTML=homeHtml()}
