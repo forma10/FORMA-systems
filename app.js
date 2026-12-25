@@ -119,8 +119,6 @@ let sysSel=null;
 const SYS_EN=['PUSH PULL LEGS','ARNOLD SPLIT','UPPER / LOWER','ANTERIOR / POSTERIOR'];
 const SYS_CV=['cv-b','cv-m','cv-r','cv-b'];
 const SYS_AR=['بوش بول ليج','أرنولد سبليت','أبر / لور','أنتيريور / بوستيريور'];
-const SYS_FIG=['img/f7618f0ba9.webp','img/0785283e65.webp','img/6df48f7558.webp','img/9aa6d75a1e.webp'];
-const SYS_DAY={Push:'دفع',Pull:'سحب',Legs:'أرجل',Upper:'علوي',Lower:'سفلي'};
 const SYST=(a,e)=>LG=='en'?e:a;
 const SYS_ICO={
  tgt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>',
@@ -145,7 +143,7 @@ function sysExCount(g){try{return EX.filter(e=>e.g==g).length}catch(e){return 0}
 function sysCard(s,i,r){
  const rec=i==r,ms=sysMuscles(s);
  return `<article class="sys-card${rec?' rec':''}">
-  <div class="sys-cover ${SYS_CV[i]}"><span class="sys-fig" style="background-image:url('${SYS_FIG[i]}')"></span>${rec?`<span class="sys-badge">${SYS_ICO.ck} ${SYST('مناسب لك','Best for you')}</span>`:''}<span class="sys-cv-txt"><span class="sys-ar">${LG=='en'?tr(SPN,s.n):SYS_AR[i]}</span><span class="sys-en">${SYS_EN[i]}</span></span></div>
+  <div class="sys-cover ${SYS_CV[i]}"><span class="sys-wm"></span>${rec?`<span class="sys-badge">${SYS_ICO.ck} ${SYST('مناسب لك','Best for you')}</span>`:''}<span class="sys-cv-txt"><span class="sys-ar">${LG=='en'?tr(SPN,s.n):SYS_AR[i]}</span><span class="sys-en">${SYS_EN[i]}</span></span></div>
   <div class="sys-body"><p class="sys-meta">${s.d} ${SYST('في الأسبوع','/ week')} · ${ms.length} ${SYST('عضلات','muscles')}</p>
    <div class="sys-tags">${ms.slice(0,3).map(m=>`<i>${gn(m)}</i>`).join('')}</div>
    <button class="btn s sys-open" onclick="sysOpen(${i})">${SYST('افتح التقسيم','Open split')} ${SYS_ICO.ch}</button></div></article>`;
